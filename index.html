@@ -1,0 +1,834 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mission Control Hub – Life OS</title>
+    <meta name="description" content="A premium guided productivity system for managing your life roadmap without pressure.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="index.css">
+</head>
+<body class="dark-mode">
+    <div id="app" class="app-container">
+        
+        <!-- HEADER / STATS -->
+        <header class="main-header">
+            <div class="stats-bar">
+                <div class="stat-item" id="stat-xp">
+                    <span class="label">Total XP</span>
+                    <span class="value">0</span>
+                </div>
+                <div class="stat-item" id="stat-streak">
+                    <span class="label">Streak</span>
+                    <span class="value">0 🔥</span>
+                </div>
+                <div class="stat-item" id="stat-focus">
+                    <span class="label">Focus Hours</span>
+                    <span class="value">0.0h</span>
+                </div>
+            </div>
+            <div id="mode-indicator" class="mode-tag">Exam Mode Active 🔥</div>
+            <button id="open-planner-btn" class="btn-small btn-glow">Plan My Day 🗓️</button>
+        </header>
+        
+        <!-- Today HUD (Heads-Up Display) -->
+        <section class="today-hud">
+            <div class="hud-status-bar">
+                <div class="hud-item">
+                    <span class="label">Daily Tasks</span>
+                    <span class="value" id="hud-tasks">0 / 0</span>
+                </div>
+                <div class="hud-item">
+                    <span class="label">Focus Goal</span>
+                    <span class="value" id="hud-focus">0 / 4 hrs</span>
+                </div>
+                <button id="finish-day-btn" class="btn-mini">Finish Day ✨</button>
+                <button id="dismiss-recovery" class="btn-mini hidden">Exit Rest Mode 🧘</button>
+            </div>
+            <div class="smart-nudge" id="smart-nudge">
+                Start small. One session is enough.
+            </div>
+        </section>
+
+        <main class="dashboard">
+
+            <div class="dashboard-top-grid">
+                
+                <section id="focus-system-section" class="card focus-card">
+                    <h2 class="section-title">Focus Session</h2>
+                    
+                    <div class="focus-setup">
+                        <div class="input-group">
+                            <label>Daily Goal (hrs)</label>
+                            <input type="number" id="daily-target-input" value="4" min="1" max="12">
+                        </div>
+                        <div class="input-group">
+                            <label>Session (min)</label>
+                            <input type="number" id="session-duration-input" value="25" min="5" max="180">
+                        </div>
+                    </div>
+
+                    <div class="weekly-mode-setup">
+                        <h3 class="sub-label">Weekly Planning Mode</h3>
+                        <div class="input-group-row">
+                            <label>Max Rest Days</label>
+                            <input type="number" id="max-rest-input" value="1" min="1" max="3">
+                            <span class="text-mini" id="rest-quota-display">Used: 0/1</span>
+                        </div>
+                    </div>
+
+                    <div class="timer-display-ring">
+                        <svg class="progress-ring" width="200" height="200">
+                            <circle class="progress-ring__circle-bg" stroke="rgba(255,255,255,0.05)" stroke-width="8" fill="transparent" r="90" cx="100" cy="100"/>
+                            <circle id="timer-progress-circle" class="progress-ring__circle" stroke="var(--accent-cyan)" stroke-width="8" stroke-linecap="round" fill="transparent" r="90" cx="100" cy="100"/>
+                        </svg>
+                        <div class="timer-text">
+                            <div id="timer-minutes">25</div>
+                            <div class="timer-sep">:</div>
+                            <div id="timer-seconds">00</div>
+                        </div>
+                    </div>
+
+                    <div id="timer-status" class="timer-status">Ready to Focus</div>
+
+                    <div class="timer-controls">
+                        <button id="start-smart-timer" class="btn btn-primary">Start Focus Session</button>
+                        <div class="timer-sub-actions">
+                            <button id="cancel-smart-timer" class="btn btn-ghost hidden">Cancel</button>
+                            <button id="main-pip-btn" class="btn btn-ghost" title="Pop out timer">📟 Pop Out</button>
+                        </div>
+                        <button id="guide-me-btn" class="btn btn-guide">⚡ Guide Me Now</button>
+                        <button id="activate-rest-day" class="btn btn-ghost-green">Take Rest Day 🌿</button>
+                    </div>
+                </section>
+
+                <section id="calendar-section" class="card calendar-card">
+                    <h2 class="section-title">Timeline</h2>
+                    <div id="calendar-events" class="event-list">
+                        <div class="event-item">
+                            <span class="event-status status-soon">Upcoming</span>
+                            <span class="event-name">NPTEL ML Exam</span>
+                            <span class="event-date">April 17</span>
+                        </div>
+                        <div class="event-item">
+                            <span class="event-status status-soon">Upcoming</span>
+                            <span class="event-name">University Exams</span>
+                            <span class="event-date">April 24</span>
+                        </div>
+                    </div>
+                </section>
+
+            </div>
+
+            <!-- 3.5 DYNAMIC DAILY PLANNER (NEW) -->
+            <section id="planner-section" class="card planner-card">
+                <div class="card-header">
+                    <h2 class="section-title">Daily Planner Board</h2>
+                    <div class="planner-actions">
+                        <span class="text-muted" style="font-size: 0.8rem">Resets at midnight</span>
+                    </div>
+                </div>
+                
+                <div class="planner-board">
+                    <div class="time-slot" id="slot-morning" data-slot="morning">
+                        <div class="slot-header">
+                            <span class="slot-time">🌅 5:00 – 8:30</span>
+                            <div class="temple-toggle">
+                                <label class="switch">
+                                    <input type="checkbox" id="temple-mode-checkbox">
+                                    <span class="slider round"></span>
+                                </label>
+                                <span class="toggle-label">Going to Temple</span>
+                            </div>
+                        </div>
+                        <div class="slot-items">
+                            <!-- Fixed Routine -->
+                            <div class="planner-task fixed" data-id="fixed-wake"><div class="task-left">Wake Up (4:45 AM)</div></div>
+                            <div class="planner-task fixed" data-id="fixed-apt" id="aptitude-task"><div class="task-left">Aptitude (5:00 – 6:00)</div></div>
+                            <div class="planner-task fixed" data-id="fixed-coding"><div class="task-left">Coding (6:30 – 7:30)</div></div>
+                            <div class="planner-task fixed" data-id="fixed-exec"><div class="task-left">Exercise</div></div>
+                            <div class="planner-task fixed" data-id="fixed-med"><div class="task-left">Meditation</div></div>
+                            <!-- Dropped Items -->
+                        </div>
+                    </div>
+
+                    <div class="time-slot" id="slot-midday" data-slot="midday">
+                        <div class="slot-header"><span class="slot-time">☀️ 10:00 – 1:30</span></div>
+                        <div class="slot-items"></div>
+                    </div>
+
+                    <div class="time-slot" id="slot-afternoon" data-slot="afternoon">
+                        <div class="slot-header"><span class="slot-time">🌇 2:30 – 5:30</span></div>
+                        <div class="slot-items"></div>
+                    </div>
+
+                    <div class="time-slot" id="slot-evening" data-slot="evening">
+                        <div class="slot-header"><span class="slot-time">🌙 7:00 – 10:00</span></div>
+                        <div class="slot-items"></div>
+                    </div>
+                </div>
+
+                <div class="planner-footer">
+                    <h3 class="group-label">Task Library</h3>
+                    <div class="pool-actions">
+                        <div class="input-stack">
+                            <input type="text" id="custom-task-input" placeholder="Task name (e.g., Revision)" class="task-input">
+                            <div class="input-row-multi">
+                                <input type="text" id="custom-subject-input" placeholder="Subject" class="task-input-mini">
+                                <input type="text" id="custom-time-input" placeholder="Time (e.g., 1 hr)" class="task-input-mini">
+                            </div>
+                        </div>
+                        <button id="add-custom-task" class="btn-small btn-primary">Add to Pool</button>
+                    </div>
+                    <div id="planner-pool" class="task-pool" data-slot="pool">
+                        <!-- Tasks go here -->
+                    </div>
+                </div>
+            </section>
+
+            <!-- 4. BACKLOG / FUTURE ZONE -->
+            <section id="backlog-section" class="card backlog-card collapsed">
+                <div class="card-header" id="backlog-toggle">
+                    <h2 class="section-title">Future Zone / Backlog</h2>
+                    <span class="toggle-icon">▼</span>
+                </div>
+                <div id="backlog-content" class="backlog-content">
+                    <div id="backlog-tasks" class="task-list">
+                        <!-- Backlog tasks injected here -->
+                    </div>
+                </div>
+            </section>
+
+            <!-- 1. EXAM MASTERY HUB (BOTTOM) -->
+            <section id="exam-mastery-section" class="exam-mastery-hub">
+                <div class="exam-hub-header">
+                    <div class="hub-title-block">
+                        <span class="hub-badge">📚 Inside Exam</span>
+                        <h2 class="hub-main-title">Comprehensive Exam Mastery Hub</h2>
+                        <p class="hub-subtitle">All 5 core subjects · Complete syllabus breakdown by module</p>
+                    </div>
+                    <div class="hub-meta">
+                        <div class="hub-stat"><span class="hs-num">5</span><span class="hs-label">Subjects</span></div>
+                        <div class="hub-stat"><span class="hs-num">25</span><span class="hs-label">Modules</span></div>
+                        <div class="hub-stat"><span class="hs-num">Apr 24</span><span class="hs-label">Exam Date</span></div>
+                    </div>
+                </div>
+
+                <!-- Row 1: 3 cards -->
+                <div class="syllabus-grid syllabus-row-3">
+
+                    <!-- DSA Card -->
+                    <div class="syllabus-card" data-subject="dsa">
+                        <div class="sc-header">
+                            <div class="sc-icon">🧠</div>
+                            <div>
+                                <div class="sc-subject">DSA</div>
+                                <div class="sc-full">Data Structures &amp; Algorithms</div>
+                            </div>
+                            <div class="sc-modules-count">5 Modules</div>
+                        </div>
+                        <div class="sc-modules">
+                            <div class="sc-module">
+                                <div class="sc-mod-title"><span class="mod-num">M1</span> Basic Concepts</div>
+                                <p>System Life Cycle, Algorithms, Performance Analysis, Space &amp; Time Complexity, Asymptotic Notation, Complexity Calculation</p>
+                            </div>
+                            <div class="sc-module">
+                                <div class="sc-mod-title"><span class="mod-num">M2</span> Arrays &amp; Searching</div>
+                                <p>Polynomial representation, Sparse Matrix, Stacks, Queues (Circular, Priority, Deque), Expression Evaluation, Linear &amp; Binary Search</p>
+                            </div>
+                            <div class="sc-module">
+                                <div class="sc-mod-title"><span class="mod-num">M3</span> Linked List &amp; Memory</div>
+                                <p>Self-Referential Structures, DMA, Singly/Doubly/Circular Linked Lists, Stack &amp; Queue via LL, Polynomial via LL, First-fit / Best-fit / Worst-fit</p>
+                            </div>
+                            <div class="sc-module">
+                                <div class="sc-mod-title"><span class="mod-num">M4</span> Trees &amp; Graphs</div>
+                                <p>Binary Trees, Tree Traversals, BST Operations, Graph Representation, DFS &amp; BFS, Applications of Graphs</p>
+                            </div>
+                            <div class="sc-module">
+                                <div class="sc-mod-title"><span class="mod-num">M5</span> Sorting &amp; Hashing</div>
+                                <p>Selection, Insertion, Quick, Merge, Heap Sort · Hashing Techniques, Collision Resolution, Mid Square, Division, Folding, Digit Analysis</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- OS Card -->
+                    <div class="syllabus-card" data-subject="os">
+                        <div class="sc-header">
+                            <div class="sc-icon">🖥️</div>
+                            <div>
+                                <div class="sc-subject">OS</div>
+                                <div class="sc-full">Operating Systems</div>
+                            </div>
+                            <div class="sc-modules-count">5 Modules</div>
+                        </div>
+                        <div class="sc-modules">
+                            <div class="sc-module">
+                                <div class="sc-mod-title"><span class="mod-num">M1</span> Introduction</div>
+                                <p>OS Overview, Operations, Functions, Services, System Calls, Types, OS Structures (Simple, Layered, Microkernel, Modules), Boot Process</p>
+                            </div>
+                            <div class="sc-module">
+                                <div class="sc-mod-title"><span class="mod-num">M2</span> Processes &amp; Scheduling</div>
+                                <p>Process States, PCB, Threads, Operations, IPC (Shared Memory, Message Passing), FCFS, SJF, Priority Scheduling, Round Robin</p>
+                            </div>
+                            <div class="sc-module">
+                                <div class="sc-mod-title"><span class="mod-num">M3</span> Synchronization &amp; Deadlocks</div>
+                                <p>Race Conditions, Critical Section, Peterson's Solution, Mutex, Semaphores, Monitors, Producer-Consumer, Dining Philosophers, Readers-Writers · Deadlock Prevention, Banker's Algorithm, Recovery</p>
+                            </div>
+                            <div class="sc-module">
+                                <div class="sc-mod-title"><span class="mod-num">M4</span> Memory Management</div>
+                                <p>Address Spaces, Swapping, Contiguous Allocation, Fixed &amp; Variable Partitions, Segmentation, Paging, Virtual Memory, Demand Paging, Page Replacement Algorithms</p>
+                            </div>
+                            <div class="sc-module">
+                                <div class="sc-mod-title"><span class="mod-num">M5</span> File &amp; Storage</div>
+                                <p>File Attributes, Operations, Types, Access Methods, Protection, FS Implementation, Directory Implementation, Allocation Methods · Disk Scheduling, Disk Formatting</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- COA Card -->
+                    <div class="syllabus-card" data-subject="coa">
+                        <div class="sc-header">
+                            <div class="sc-icon">⚙️</div>
+                            <div>
+                                <div class="sc-subject">COA</div>
+                                <div class="sc-full">Computer Organization &amp; Architecture</div>
+                            </div>
+                            <div class="sc-modules-count">5 Modules</div>
+                        </div>
+                        <div class="sc-modules">
+                            <div class="sc-module">
+                                <div class="sc-mod-title"><span class="mod-num">M1</span> Basic Structure</div>
+                                <p>Functional Units, Basic Operational Concepts, Bus Structures, Memory Locations &amp; Addresses, Instructions, Addressing Modes, Instruction Cycle, Single/Multiple Bus Organization</p>
+                            </div>
+                            <div class="sc-module">
+                                <div class="sc-mod-title"><span class="mod-num">M2</span> Register Transfer &amp; ALU</div>
+                                <p>Inter-Register Transfer, Arithmetic/Logic/Shift Micro-ops, Processor Organization, ALU Design, Arithmetic Circuit, Logic Circuit, Status Register, Shifter, Accumulator</p>
+                            </div>
+                            <div class="sc-module">
+                                <div class="sc-mod-title"><span class="mod-num">M3</span> Arithmetic &amp; Pipelining</div>
+                                <p>Binary Multiplication &amp; Division (Restoring), Array Multiplier, Booth's Algorithm · Pipelining Basics, Pipeline Classification, Instruction &amp; Arithmetic Pipelines, Hazard Detection &amp; Resolution</p>
+                            </div>
+                            <div class="sc-module">
+                                <div class="sc-mod-title"><span class="mod-num">M4</span> Control Logic Design</div>
+                                <p>Hard-wired &amp; Micro-programmed Control, Processor Unit Control, Microprogram Sequencer, Micro-programmed CPU, Horizontal &amp; Vertical Micro Instructions</p>
+                            </div>
+                            <div class="sc-module">
+                                <div class="sc-mod-title"><span class="mod-num">M5</span> I/O &amp; Memory System</div>
+                                <p>I/O Access, Interrupts, Interrupt Hardware, DMA · Semiconductor RAMs, ROMs, Content Addressable Memory, Cache Memories, Mapping Functions</p>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- Row 2: 2 cards -->
+                <div class="syllabus-grid syllabus-row-2">
+
+                    <!-- DBMS Card -->
+                    <div class="syllabus-card" data-subject="dbms">
+                        <div class="sc-header">
+                            <div class="sc-icon">🗄️</div>
+                            <div>
+                                <div class="sc-subject">DBMS</div>
+                                <div class="sc-full">Database Management Systems</div>
+                            </div>
+                            <div class="sc-modules-count">5 Modules</div>
+                        </div>
+                        <div class="sc-modules">
+                            <div class="sc-module">
+                                <div class="sc-mod-title"><span class="mod-num">M1</span> Introduction &amp; ER Model</div>
+                                <p>DBMS Overview, Characteristics, Users, Data Models, Three Schema Architecture, DB Languages, ER Model (Entity Sets, Attributes, Relationships, Cardinality, Participation, Weak Entities)</p>
+                            </div>
+                            <div class="sc-module">
+                                <div class="sc-mod-title"><span class="mod-num">M2</span> Relational Model</div>
+                                <p>Relational DB Structure, Integrity Constraints, ER-to-Relational Schema, Relational Algebra (Select, Project, Cartesian Product, Joins), SQL DDL (CREATE, DROP, ALTER, INSERT, DELETE, UPDATE)</p>
+                            </div>
+                            <div class="sc-module">
+                                <div class="sc-mod-title"><span class="mod-num">M3</span> SQL DML &amp; Physical Organization</div>
+                                <p>SQL Queries (Single/Multiple Tables), Nested Queries, Aggregation, Views, Assertions, Triggers · Heap Files, Indexing, Single/Multi-level Indices, B-Trees &amp; B+-Trees, Extendible Hashing, Grid Files</p>
+                            </div>
+                            <div class="sc-module">
+                                <div class="sc-mod-title"><span class="mod-num">M4</span> Normalization</div>
+                                <p>Anomalies, Normalization Concept, Functional Dependency, Armstrong's Axioms, Closures, FD Equivalence, Minimal Cover, 1NF, 2NF, 3NF, BCNF, Lossless Join &amp; Dependency Preserving Decomposition</p>
+                            </div>
+                            <div class="sc-module">
+                                <div class="sc-mod-title"><span class="mod-num">M5</span> Transactions, Concurrency &amp; NoSQL</div>
+                                <p>Transaction Processing, Concurrency Control, Transaction States, System Log, ACID Properties, Serial &amp; Serializable Schedules, Two-Phase Locking, Log-based Recovery, Checkpointing · NoSQL: Key-Value (Redis), Document (MongoDB), Column-Family (Cassandra), Graph DB (ArangoDB)</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- FLAT Card -->
+                    <div class="syllabus-card" data-subject="flat">
+                        <div class="sc-header">
+                            <div class="sc-icon">🔣</div>
+                            <div>
+                                <div class="sc-subject">FLAT</div>
+                                <div class="sc-full">Formal Languages &amp; Automata Theory</div>
+                            </div>
+                            <div class="sc-modules-count">5 Modules</div>
+                        </div>
+                        <div class="sc-modules">
+                            <div class="sc-module">
+                                <div class="sc-mod-title"><span class="mod-num">M1</span> Regular Languages &amp; DFA/NFA</div>
+                                <p>Formal Language Theory: Alphabets, Strings, Concatenation, Languages · DFA, NFA, DFA-NFA Equivalence, Regular Grammar (RG), Equivalence of RGs and DFA</p>
+                            </div>
+                            <div class="sc-module">
+                                <div class="sc-mod-title"><span class="mod-num">M2</span> More on Regular Languages</div>
+                                <p>Regular Expressions (RE), RE-DFA Equivalence, Homomorphisms, Necessary Conditions for Regular Languages, Closure Properties, DFA State Minimization</p>
+                            </div>
+                            <div class="sc-module">
+                                <div class="sc-mod-title"><span class="mod-num">M3</span> Myhill-Nerode &amp; CFG</div>
+                                <p>Myhill-Nerode Relations (MNR), MNR for Regular Languages, Myhill-Nerode Theorem (MNT), Applications of MNT · Context Free Grammar (CFG), Derivation Trees, Ambiguity, Normal Forms for CFGs</p>
+                            </div>
+                            <div class="sc-module">
+                                <div class="sc-mod-title"><span class="mod-num">M4</span> Context-Free Languages</div>
+                                <p>Nondeterministic PDA, Deterministic PDA (DPDA), PDA-CFG Equivalence, Pumping Lemma for CFLs, Closure Properties of Context-Free Languages</p>
+                            </div>
+                            <div class="sc-module">
+                                <div class="sc-mod-title"><span class="mod-num">M5</span> Turing Machines &amp; Chomsky Hierarchy</div>
+                                <p>Context Sensitive Grammar (CSG), Linear Bounded Automata · Standard Turing Machine, Robustness, Universal TM, Halting Problem, Recursive &amp; RE Languages, Chomsky Classification</p>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </section>
+
+                <div class="exam-hub-header">
+                    <div class="hub-title-block">
+                        <span class="hub-badge">📚 Inside Exam</span>
+                        <h2 class="hub-main-title">Comprehensive Exam Mastery Hub</h2>
+                        <p class="hub-subtitle">All 5 core subjects · Complete syllabus breakdown by module</p>
+                    </div>
+                    <div class="hub-meta">
+                        <div class="hub-stat"><span class="hs-num">5</span><span class="hs-label">Subjects</span></div>
+                        <div class="hub-stat"><span class="hs-num">25</span><span class="hs-label">Modules</span></div>
+                        <div class="hub-stat"><span class="hs-num">Apr 24</span><span class="hs-label">Exam Date</span></div>
+                    </div>
+                </div>
+
+                <!-- Row 1: 3 cards -->
+                <div class="syllabus-grid syllabus-row-3">
+
+                    <!-- DSA Card -->
+                    <div class="syllabus-card" data-subject="dsa">
+                        <div class="sc-header">
+                            <div class="sc-icon">🧠</div>
+                            <div>
+                                <div class="sc-subject">DSA</div>
+                                <div class="sc-full">Data Structures & Algorithms</div>
+                            </div>
+                            <div class="sc-modules-count">5 Modules</div>
+                        </div>
+                        <div class="sc-modules">
+                            <div class="sc-module">
+                                <div class="sc-mod-title"><span class="mod-num">M1</span> Basic Concepts</div>
+                                <p>System Life Cycle, Algorithms, Performance Analysis, Space &amp; Time Complexity, Asymptotic Notation, Complexity Calculation</p>
+                            </div>
+                            <div class="sc-module">
+                                <div class="sc-mod-title"><span class="mod-num">M2</span> Arrays &amp; Searching</div>
+                                <p>Polynomial representation, Sparse Matrix, Stacks, Queues (Circular, Priority, Deque), Expression Evaluation, Linear &amp; Binary Search</p>
+                            </div>
+                            <div class="sc-module">
+                                <div class="sc-mod-title"><span class="mod-num">M3</span> Linked List &amp; Memory</div>
+                                <p>Self-Referential Structures, DMA, Singly/Doubly/Circular Linked Lists, Stack &amp; Queue via LL, Polynomial via LL, First-fit / Best-fit / Worst-fit</p>
+                            </div>
+                            <div class="sc-module">
+                                <div class="sc-mod-title"><span class="mod-num">M4</span> Trees &amp; Graphs</div>
+                                <p>Binary Trees, Tree Traversals, BST Operations, Graph Representation, DFS &amp; BFS, Applications of Graphs</p>
+                            </div>
+                            <div class="sc-module">
+                                <div class="sc-mod-title"><span class="mod-num">M5</span> Sorting &amp; Hashing</div>
+                                <p>Selection, Insertion, Quick, Merge, Heap Sort · Hashing Techniques, Collision Resolution, Mid Square, Division, Folding, Digit Analysis</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- OS Card -->
+                    <div class="syllabus-card" data-subject="os">
+                        <div class="sc-header">
+                            <div class="sc-icon">🖥️</div>
+                            <div>
+                                <div class="sc-subject">OS</div>
+                                <div class="sc-full">Operating Systems</div>
+                            </div>
+                            <div class="sc-modules-count">5 Modules</div>
+                        </div>
+                        <div class="sc-modules">
+                            <div class="sc-module">
+                                <div class="sc-mod-title"><span class="mod-num">M1</span> Introduction</div>
+                                <p>OS Overview, Operations, Functions, Services, System Calls, Types, OS Structures (Simple, Layered, Microkernel, Modules), Boot Process</p>
+                            </div>
+                            <div class="sc-module">
+                                <div class="sc-mod-title"><span class="mod-num">M2</span> Processes &amp; Scheduling</div>
+                                <p>Process States, PCB, Threads, Operations, IPC (Shared Memory, Message Passing), FCFS, SJF, Priority Scheduling, Round Robin</p>
+                            </div>
+                            <div class="sc-module">
+                                <div class="sc-mod-title"><span class="mod-num">M3</span> Synchronization &amp; Deadlocks</div>
+                                <p>Race Conditions, Critical Section, Peterson's Solution, Mutex, Semaphores, Monitors, Producer-Consumer, Dining Philosophers, Readers-Writers · Deadlock Prevention, Banker's Algorithm, Recovery</p>
+                            </div>
+                            <div class="sc-module">
+                                <div class="sc-mod-title"><span class="mod-num">M4</span> Memory Management</div>
+                                <p>Address Spaces, Swapping, Contiguous Allocation, Fixed &amp; Variable Partitions, Segmentation, Paging, Virtual Memory, Demand Paging, Page Replacement Algorithms</p>
+                            </div>
+                            <div class="sc-module">
+                                <div class="sc-mod-title"><span class="mod-num">M5</span> File &amp; Storage</div>
+                                <p>File Attributes, Operations, Types, Access Methods, Protection, FS Implementation, Directory Implementation, Allocation Methods · Disk Scheduling, Disk Formatting</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- COA Card -->
+                    <div class="syllabus-card" data-subject="coa">
+                        <div class="sc-header">
+                            <div class="sc-icon">⚙️</div>
+                            <div>
+                                <div class="sc-subject">COA</div>
+                                <div class="sc-full">Computer Organization &amp; Architecture</div>
+                            </div>
+                            <div class="sc-modules-count">5 Modules</div>
+                        </div>
+                        <div class="sc-modules">
+                            <div class="sc-module">
+                                <div class="sc-mod-title"><span class="mod-num">M1</span> Basic Structure</div>
+                                <p>Functional Units, Basic Operational Concepts, Bus Structures, Memory Locations &amp; Addresses, Instructions, Addressing Modes, Instruction Cycle, Single/Multiple Bus Organization</p>
+                            </div>
+                            <div class="sc-module">
+                                <div class="sc-mod-title"><span class="mod-num">M2</span> Register Transfer &amp; ALU</div>
+                                <p>Inter-Register Transfer, Arithmetic/Logic/Shift Micro-ops, Processor Organization, ALU Design, Arithmetic Circuit, Logic Circuit, Status Register, Shifter, Accumulator</p>
+                            </div>
+                            <div class="sc-module">
+                                <div class="sc-mod-title"><span class="mod-num">M3</span> Arithmetic &amp; Pipelining</div>
+                                <p>Binary Multiplication &amp; Division (Restoring), Array Multiplier, Booth's Algorithm · Pipelining Basics, Pipeline Classification, Instruction &amp; Arithmetic Pipelines, Hazard Detection &amp; Resolution</p>
+                            </div>
+                            <div class="sc-module">
+                                <div class="sc-mod-title"><span class="mod-num">M4</span> Control Logic Design</div>
+                                <p>Hard-wired &amp; Micro-programmed Control, Processor Unit Control, Microprogram Sequencer, Micro-programmed CPU, Horizontal &amp; Vertical Micro Instructions</p>
+                            </div>
+                            <div class="sc-module">
+                                <div class="sc-mod-title"><span class="mod-num">M5</span> I/O &amp; Memory System</div>
+                                <p>I/O Access, Interrupts, Interrupt Hardware, DMA · Semiconductor RAMs, ROMs, Content Addressable Memory, Cache Memories, Mapping Functions</p>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- Row 2: 2 cards -->
+                <div class="syllabus-grid syllabus-row-2">
+
+                    <!-- DBMS Card -->
+                    <div class="syllabus-card" data-subject="dbms">
+                        <div class="sc-header">
+                            <div class="sc-icon">🗄️</div>
+                            <div>
+                                <div class="sc-subject">DBMS</div>
+                                <div class="sc-full">Database Management Systems</div>
+                            </div>
+                            <div class="sc-modules-count">5 Modules</div>
+                        </div>
+                        <div class="sc-modules">
+                            <div class="sc-module">
+                                <div class="sc-mod-title"><span class="mod-num">M1</span> Introduction &amp; ER Model</div>
+                                <p>DBMS Overview, Characteristics, Users, Data Models, Three Schema Architecture, DB Languages, ER Model (Entity Sets, Attributes, Relationships, Cardinality, Participation, Weak Entities)</p>
+                            </div>
+                            <div class="sc-module">
+                                <div class="sc-mod-title"><span class="mod-num">M2</span> Relational Model</div>
+                                <p>Relational DB Structure, Integrity Constraints, ER-to-Relational Schema, Relational Algebra (Select, Project, Cartesian Product, Joins), SQL DDL (CREATE, DROP, ALTER, INSERT, DELETE, UPDATE)</p>
+                            </div>
+                            <div class="sc-module">
+                                <div class="sc-mod-title"><span class="mod-num">M3</span> SQL DML &amp; Physical Organization</div>
+                                <p>SQL Queries (Single/Multiple Tables), Nested Queries, Aggregation, Views, Assertions, Triggers · Heap Files, Indexing, Single/Multi-level Indices, B-Trees &amp; B+-Trees, Extendible Hashing, Grid Files</p>
+                            </div>
+                            <div class="sc-module">
+                                <div class="sc-mod-title"><span class="mod-num">M4</span> Normalization</div>
+                                <p>Anomalies, Normalization Concept, Functional Dependency, Armstrong's Axioms, Closures, FD Equivalence, Minimal Cover, 1NF, 2NF, 3NF, BCNF, Lossless Join &amp; Dependency Preserving Decomposition</p>
+                            </div>
+                            <div class="sc-module">
+                                <div class="sc-mod-title"><span class="mod-num">M5</span> Transactions, Concurrency &amp; NoSQL</div>
+                                <p>Transaction Processing, Concurrency Control, Transaction States, System Log, ACID Properties, Serial &amp; Serializable Schedules, Two-Phase Locking, Log-based Recovery, Checkpointing · NoSQL: Key-Value (Redis), Document (MongoDB), Column-Family (Cassandra), Graph DB (ArangoDB)</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- FLAT Card -->
+                    <div class="syllabus-card" data-subject="flat">
+                        <div class="sc-header">
+                            <div class="sc-icon">🔣</div>
+                            <div>
+                                <div class="sc-subject">FLAT</div>
+                                <div class="sc-full">Formal Languages &amp; Automata Theory</div>
+                            </div>
+                            <div class="sc-modules-count">5 Modules</div>
+                        </div>
+                        <div class="sc-modules">
+                            <div class="sc-module">
+                                <div class="sc-mod-title"><span class="mod-num">M1</span> Regular Languages &amp; DFA/NFA</div>
+                                <p>Formal Language Theory: Alphabets, Strings, Concatenation, Languages · DFA, NFA, DFA-NFA Equivalence, Regular Grammar (RG), Equivalence of RGs and DFA</p>
+                            </div>
+                            <div class="sc-module">
+                                <div class="sc-mod-title"><span class="mod-num">M2</span> More on Regular Languages</div>
+                                <p>Regular Expressions (RE), RE-DFA Equivalence, Homomorphisms, Necessary Conditions for Regular Languages, Closure Properties, DFA State Minimization</p>
+                            </div>
+                            <div class="sc-module">
+                                <div class="sc-mod-title"><span class="mod-num">M3</span> Myhill-Nerode &amp; CFG</div>
+                                <p>Myhill-Nerode Relations (MNR), MNR for Regular Languages, Myhill-Nerode Theorem (MNT), Applications of MNT · Context Free Grammar (CFG), Derivation Trees, Ambiguity, Normal Forms for CFGs</p>
+                            </div>
+                            <div class="sc-module">
+                                <div class="sc-mod-title"><span class="mod-num">M4</span> Context-Free Languages</div>
+                                <p>Nondeterministic PDA, Deterministic PDA (DPDA), PDA-CFG Equivalence, Pumping Lemma for CFLs, Closure Properties of Context-Free Languages</p>
+                            </div>
+                            <div class="sc-module">
+                                <div class="sc-mod-title"><span class="mod-num">M5</span> Turing Machines &amp; Chomsky Hierarchy</div>
+                                <p>Context Sensitive Grammar (CSG), Linear Bounded Automata · Standard Turing Machine, Robustness, Universal TM, Halting Problem, Recursive &amp; RE Languages, Chomsky Classification</p>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </section>
+
+
+        </main>
+
+        <footer class="app-footer">
+            <p>"I know exactly what to do next. This is manageable."</p>
+        </footer>
+
+        <!-- FLOATING MINI TIMER -->
+        <div id="floating-timer" class="floating-timer hidden">
+            <div class="drag-handle">⠿</div>
+            <div class="float-time"><span id="float-min">25</span>:<span id="float-sec">00</span></div>
+            <div class="float-meta">
+                <div id="float-mode" class="float-mode">W</div>
+                <div class="float-actions">
+                    <button id="pip-btn" class="btn-icon" title="Pop Out into Window">📟</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Hidden PiP Helpers (Invisible but technically in-viewport for PiP stability) -->
+        <canvas id="pip-canvas" width="300" height="300" style="position:fixed; top:0; left:0; width:1px; height:1px; opacity:0.01; pointer-events:none; z-index:-1"></canvas>
+        <video id="pip-video" autoplay muted playsinline style="position:fixed; top:0; left:0; width:1px; height:1px; opacity:0.01; pointer-events:none; z-index:-1"></video>
+    </div>
+
+    <!-- Day Summary Modal -->
+    <div id="day-summary-modal" class="modal-overlay hidden">
+        <div class="modal-content">
+            <h2 id="summary-title">Day Complete! 🎯</h2>
+            <div class="summary-stats">
+                <div class="summary-stat">
+                    <div class="stat-label">Tasks Done</div>
+                    <div class="stat-value" id="sum-tasks">0/0</div>
+                </div>
+                <div class="summary-stat">
+                    <div class="stat-label">Focus Time</div>
+                    <div class="stat-value" id="sum-focus">0.0h</div>
+                </div>
+            </div>
+            <div id="summary-message" class="summary-message">Perfect execution today!</div>
+            <div class="xp-reward" id="sum-xp">+0 XP</div>
+            <button id="close-summary-btn" class="btn btn-primary">Dismiss</button>
+        </div>
+    </div>
+
+    <!-- SCRIPTS -->
+    <script src="shared.js?v=999"></script>
+    <script src="map.js?v=999"></script>
+    <script src="timer.js?v=999"></script>
+    <script src="planner.js?v=999"></script>
+    <script>
+        // Global UI Refresh integration
+        function refreshUI() {
+            const state = window.stateManager.state;
+            
+            // Stats
+            document.querySelector('#stat-xp .value').textContent = state.user.xp.toLocaleString();
+            document.querySelector('#stat-streak .value').textContent = state.user.streak + (state.user.streak === 1 ? ' day' : ' days') + ' 🔥';
+            document.querySelector('#stat-focus .value').textContent = (state.user.totalFocusMinutes / 60).toFixed(1) + 'h';
+
+            // Mode indicator
+            const modeInd = document.getElementById('mode-indicator');
+            if (state.user.isRecoveryMode) {
+                modeInd.textContent = 'Recovery Mode Active 🧘';
+                modeInd.className = 'mode-tag mode-recovery';
+            } else {
+                const activePhase = window.stateManager.getActivePhase();
+                modeInd.textContent = `${activePhase.name} Active 🔥`;
+                modeInd.className = 'mode-tag';
+            }
+
+            // Perfect Day Progress in Header
+            let perfectDayTag = document.getElementById('perfect-day-status');
+            if (!perfectDayTag) {
+                perfectDayTag = document.createElement('div');
+                perfectDayTag.id = 'perfect-day-status';
+                document.querySelector('.stats-bar').after(perfectDayTag);
+            }
+
+            const focusMet = (state.user.focusMinutesToday >= (state.user.dailyTargetHours * 60));
+            const tasksMet = window.stateManager.allTasksCompleted();
+
+            if (state.user.isRestDayToday) {
+                perfectDayTag.className = 'rest-day-tag';
+                perfectDayTag.innerHTML = '🌿 RECOVERY MODE — No pressure today';
+            } else if (focusMet && tasksMet) {
+                perfectDayTag.className = 'perfect-day-tag';
+                perfectDayTag.innerHTML = '✨ PERFECT DAY ACHIEVED! 🔥';
+            } else {
+                perfectDayTag.className = 'text-muted';
+                perfectDayTag.style.fontSize = '0.75rem';
+                perfectDayTag.style.marginTop = '0.5rem';
+                const focusProgress = Math.min(100, (state.user.focusMinutesToday / (state.user.dailyTargetHours * 60)) * 100).toFixed(0);
+                perfectDayTag.innerHTML = `Goal: ${focusProgress}% focus | Tasks: ${tasksMet ? 'Complete' : 'Pending'}`;
+            }
+
+            // Sync Rest Day Button & Settings
+            const restBtn = document.getElementById('activate-rest-day');
+            if (state.user.isRestDayToday) {
+                document.body.classList.add('rest-day-mode');
+                restBtn.innerText = "Enjoy Your Recovery 🧘";
+                restBtn.disabled = true;
+                restBtn.classList.add('btn-disabled');
+            } else {
+                document.body.classList.remove('rest-day-mode');
+                restBtn.innerText = "Take Rest Day 🌿";
+                restBtn.disabled = false;
+                restBtn.classList.remove('btn-disabled');
+            }
+
+            document.getElementById('max-rest-input').value = state.user.maxRestDaysPerWeek;
+            document.getElementById('rest-quota-display').innerText = `Used: ${state.user.restDaysUsedThisWeek}/${state.user.maxRestDaysPerWeek}`;
+
+            // Sync Dismiss Recovery button
+            const dismissBtn = document.getElementById('dismiss-recovery');
+            if (state.user.isRestDayToday) {
+                dismissBtn.classList.remove('hidden');
+            } else {
+                dismissBtn.classList.add('hidden');
+            }
+
+            // HUD Refresh
+            const progress = window.stateManager.getDailyProgress();
+            document.getElementById('hud-tasks').innerText = `${progress.tasks.completed} / ${progress.tasks.total}`;
+            document.getElementById('hud-focus').innerText = `${progress.focus.current.toFixed(1)} / ${progress.focus.goal} hrs`;
+
+            // Smart Nudge
+            const nudgeEl = document.getElementById('smart-nudge');
+            if (progress.tasks.total === 0) {
+                nudgeEl.innerText = "Plan your day to start building momentum.";
+            } else if (progress.percent === 0) {
+                nudgeEl.innerText = "Start small. One session is enough.";
+            } else if (progress.percent === 1) {
+                nudgeEl.innerText = "Perfect execution today 🎯";
+            } else if (progress.percent > 0.8) {
+                nudgeEl.innerText = "One more session to complete your day 🔥";
+            } else {
+                nudgeEl.innerText = "You’re building momentum ⚡";
+            }
+        }
+
+        window.addEventListener('stateUpdated', refreshUI);
+        window.addEventListener('DOMContentLoaded', () => {
+            try {
+                refreshUI();
+                
+                // Backlog toggle
+                const toggle = document.getElementById('backlog-toggle');
+                const card = document.getElementById('backlog-section');
+                if (toggle && card) {
+                    toggle.addEventListener('click', () => {
+                        card.classList.toggle('collapsed');
+                    });
+                }
+
+                // Recovery dismissal (if banner exists)
+                const recoveryBtn = document.getElementById('dismiss-recovery');
+                if (recoveryBtn) {
+                    recoveryBtn.addEventListener('click', () => {
+                        window.stateManager.state.user.isRestDayToday = false;
+                        window.stateManager.saveState();
+                        window.stateManager.notify("Recovery mode dismissed. Back to the mission! 🔥");
+                        location.reload(); // Refresh to clear themes and states
+                    });
+                }
+
+                // Planner Scroll
+                const plannerBtn = document.getElementById('open-planner-btn');
+                if (plannerBtn) {
+                    plannerBtn.addEventListener('click', () => {
+                        const plannerSection = document.getElementById('planner-section');
+                        if (plannerSection) {
+                            plannerSection.scrollIntoView({ behavior: 'smooth' });
+                            plannerSection.classList.add('glow-highlight');
+                            setTimeout(() => {
+                                plannerSection.classList.remove('glow-highlight');
+                            }, 2000);
+                        }
+                    });
+                }
+
+                // Rest Day Logic
+                const restBtn = document.getElementById('activate-rest-day');
+                if (restBtn) {
+                    restBtn.addEventListener('click', () => {
+                        const result = window.stateManager.activateRestDay();
+                        alert(result.message);
+                    });
+                }
+
+                const maxRestInput = document.getElementById('max-rest-input');
+                if (maxRestInput) {
+                    maxRestInput.addEventListener('change', (e) => {
+                        window.stateManager.setMaxRestDays(parseInt(e.target.value) || 1);
+                    });
+                }
+
+                // Guidance Logic Listeners
+                const guideBtn = document.getElementById('guide-me-btn');
+                if (guideBtn) {
+                    guideBtn.addEventListener('click', () => {
+                        window.smartTimer.guideMe();
+                    });
+                }
+
+                const finishBtn = document.getElementById('finish-day-btn');
+                const summaryModal = document.getElementById('day-summary-modal');
+                if (finishBtn && summaryModal) {
+                    finishBtn.addEventListener('click', () => {
+                        const summary = window.stateManager.getDaySummary();
+                        const progress = window.stateManager.getDailyProgress();
+                        
+                        document.getElementById('summary-title').innerText = summary.label + "!";
+                        document.getElementById('summary-title').style.color = summary.color;
+                        document.getElementById('sum-tasks').innerText = `${progress.tasks.completed}/${progress.tasks.total}`;
+                        document.getElementById('sum-focus').innerText = `${progress.focus.current.toFixed(1)}h`;
+                        document.getElementById('sum-xp').innerText = `+${summary.xp} XP`;
+                        
+                        if (summary.type === 'perfect') {
+                            document.getElementById('summary-message').innerText = "Perfect execution today! Streak protected.";
+                        } else {
+                            document.getElementById('summary-message').innerText = "Good progress! Keep building the habit.";
+                        }
+
+                        summaryModal.classList.remove('hidden');
+                        window.stateManager.addXP(summary.xp);
+                    });
+                }
+
+                const closeSumBtn = document.getElementById('close-summary-btn');
+                if (closeSumBtn) {
+                    closeSumBtn.addEventListener('click', () => {
+                        summaryModal.classList.add('hidden');
+                    });
+                }
+            } catch (err) {
+                console.error("Initialization error:", err);
+            }
+        });
+    </script>
+</body>
+</html>
